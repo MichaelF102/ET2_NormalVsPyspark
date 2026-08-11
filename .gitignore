@@ -1,0 +1,50 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.env
+.eggs/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+*.log
+
+# --- Data (Strictly ignore all dataset files > 100MB) ---
+data/raw/*
+data/processed/*
+data/features/*
+!data/raw/.gitkeep
+!data/processed/bronze/.gitkeep
+!data/processed/silver/.gitkeep
+!data/features/gold/.gitkeep
+!data/features/subsets/.gitkeep
+
+# Catch-all for data formats
+*.csv
+*.parquet
+*.gz
+*.zip
+*.tar
+
+# --- Results (Track generated summary CSVs & PNG plots for GitHub display) ---
+!results/*.csv
+!results/*.png
+!results/.gitkeep
+
+# --- Spark / JVM ---
+spark-warehouse/
+metastore_db/
+derby.log
+*.class
+
+# --- Editors / OS ---
+.idea/
+.vscode/
+.DS_Store
+
+# --- MLflow ---
+mlruns/

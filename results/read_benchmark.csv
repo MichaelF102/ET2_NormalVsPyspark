@@ -1,0 +1,14 @@
+engine,source,read_time_s,rows,partitions
+pandas,csv,1.264,1000000,
+pandas,bronze,0.901,1000000,
+pandas,silver,0.697,1000000,
+pandas,gold,1.351,1000000,
+pandas,gold_partitioned,0.53,1000000,
+spark,csv,4.48,1000000,1.0
+spark,bronze,0.861,1000000,1.0
+spark,silver,0.366,1000000,1.0
+spark,gold,0.289,1000000,1.0
+spark,gold_partitioned,0.327,1000000,1.0
+spark,gold_month=1 (pruned),0.241,12428683,12.0
+spark,gold.cache() cold,0.21,1000000,
+spark,gold.cache() warm (avg),0.386,1000000,

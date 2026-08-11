@@ -1,0 +1,127 @@
+project:
+  name: ml-at-scale
+  seed: 42
+
+paths:
+  data_dir: data
+  raw_dir: data/raw
+  processed_dir: data/processed
+  bronze_dir: data/processed/bronze
+  silver_dir: data/processed/silver
+  gold_dir: data/features/gold
+  subsets_dir: data/features/subsets
+  results_dir: results
+  raw_csv: data/raw/yellow_tripdata_2015-01.csv
+
+data:
+  raw_csv: data/raw/yellow_tripdata_2015-01.csv
+  raw_format: csv
+  # column used to partition the "gold" dataset for the partitioning benchmark
+  partition_by: pickup_month
+  # map the file's actual column names to the canonical names used in code
+  column_map:
+    VendorID: vendor_id
+    tpep_pickup_datetime: pickup_datetime
+    tpep_dropoff_datetime: dropoff_datetime
+    RateCodeID: rate_code
+    extra: surcharge
+
+experiment:
+  # 0 means "full file" (read everything)
+  sizes:
+    100k: 100000
+    500k: 500000
+    1m: 1000000
+    full: 0
+  engines: [pandas, spark]
+  train_frac: 0.8
+  # Deterministic, identical train/test split for BOTH engines:
+  # train  = row_id % 10 < 8  |  test = row_id % 10 >= 8
+  split_method: row_id_mod
+  split_mod: 10
+  split_threshold: 8
+
+target:
+  name: trip_duration_seconds
+
+features:
+  # The order here is the feature vector order for BOTH engines.
+  numeric:
+    - vendor_id_num
+    - passenger_count
+    - trip_distance
+    - pickup_hour
+    - pickup_dow
+    - pickup_month
+    - is_weekend
+    - store_and_fwd_num
+    - pickup_longitude
+    - pickup_latitude
+    - dropoff_longitude
+    - dropoff_latitude
+    - haversine_distance
+
+raw_columns:
+  - VendorID
+  - tpep_pickup_datetime
+  - tpep_dropoff_datetime
+  - passenger_count
+  - trip_distance
+  - pickup_longitude
+  - pickup_latitude
+  - RateCodeID
+  - store_and_fwd_flag
+  - dropoff_longitude
+  - dropoff_latitude
+  - payment_type
+  - fare_amount
+  - extra
+  - mta_tax
+  - tip_amount
+  - tolls_amount
+  - improvement_surcharge
+  - total_amount
+
+cleaning:
+  min_duration_sec: 30
+  max_duration_sec: 21600
+  min_trip_distance: 0.0
+  max_trip_distance: 100.0
+  max_speed_mph: 120.0
+  bbox:
+    lon: [-74.35, -73.70]
+    lat: [40.49, 40.92]
+
+model:
+  type: random_forest_regressor
+  sklearn:
+    n_estimators: 100
+    max_depth: 10
+    max_features: 1.0
+    min_samples_split: 2
+    min_samples_leaf: 1
+    n_jobs: -1
+    random_state: 42
+  spark:
+    numTrees: 100
+    maxDepth: 10
+    featureSubsetStrategy: all
+    seed: 42
+    maxBins: 32
+    minInstancesPerNode: 1
+
+spark:
+  master: "local[*]"
+  driver_memory: 8g
+  executor_memory: 8g
+  shuffle_partitions: 200
+  ui_enabled: false
+  # keep engine parity: identical partition-free semantics, fixed seed
+  extra_confs:
+    spark.sql.shuffle.partitions: 200
+    spark.sql.session.timeZone: UTC
+
+read_benchmark:
+  # cap for CSV vs Parquet read comparison (0 = full file)
+  rows: 1000000
+  cache_repeat: 5
